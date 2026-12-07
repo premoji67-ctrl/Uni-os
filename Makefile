@@ -12,8 +12,7 @@ ASFLAGS := -ffreestanding -fno-pic -mgeneral-regs-only
 LDFLAGS := -nostdlib -static -T arch/aarch64/linker.ld \
            -Wl,--build-id=none -Wl,-Map=$(BUILD)/uni-os.map
 
-SOURCES := kernel/main.c
-OBJECTS := $(BUILD)/boot.o $(BUILD)/main.o
+OBJECTS := $(BUILD)/boot.o $(BUILD)/main.o $(BUILD)/gfx.o $(BUILD)/uni_flow.o
 
 .PHONY: all clean
 all: $(KERNEL) $(BINARY)
@@ -25,6 +24,12 @@ $(BUILD)/boot.o: arch/aarch64/boot.S | $(BUILD)
 	$(CC) $(ASFLAGS) -c $< -o $@
 
 $(BUILD)/main.o: kernel/main.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/gfx.o: kernel/gfx.c kernel/gfx.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/uni_flow.o: kernel/uni_flow.c kernel/uni_flow.h kernel/gfx.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(KERNEL): $(OBJECTS) arch/aarch64/linker.ld

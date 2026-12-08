@@ -35,7 +35,7 @@ jobs:
 
   iso:
     name: Package bootable ARM64 UEFI ISO
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - name: Build ISO

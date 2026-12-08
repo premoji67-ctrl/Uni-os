@@ -5,7 +5,7 @@ cd "$ROOT"
 
 # Cross-build the ARM64 EFI application on GitHub's x86-64 runner.
 sudo apt-get update
-sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make \
+sudo apt-get install -y gcc binutils make \
   grub-common grub-efi-arm64-bin gnu-efi xorriso mtools dosfstools
 
 mkdir -p build/efi build/iso/EFI/BOOT build/iso/EFI/UNI
@@ -18,15 +18,15 @@ GNUEFI_LIB="$(find /usr/lib /usr/lib64 /usr/lib/aarch64-linux-gnu -name 'libgnue
 GRUB_ARM64_DIR="$(find /usr/lib/grub -maxdepth 2 -type d -name 'arm64-efi' -print -quit)"
 test -n "$CRT" && test -n "$LDS" && test -n "$EFI_LIB" && test -n "$GNUEFI_LIB" && test -n "$GRUB_ARM64_DIR"
 
-aarch64-linux-gnu-gcc -I"$EFI_INC" -I"$EFI_ARCH" -fpic -fshort-wchar \
+gcc -I"$EFI_INC" -I"$EFI_ARCH" -fpic -fshort-wchar \
   -fno-stack-protector -fno-builtin -DEFI_FUNCTION_WRAPPER \
   -c boot/uefi/uni_efi.c -o build/efi/uni_efi.o
 
-aarch64-linux-gnu-ld -nostdlib -znocombreloc -T "$LDS" -shared -Bsymbolic \
+ld -nostdlib -znocombreloc -T "$LDS" -shared -Bsymbolic \
   "$CRT" build/efi/uni_efi.o -L"$(dirname "$EFI_LIB")" \
   "$EFI_LIB" "$GNUEFI_LIB" -o build/efi/uni_efi.so
 
-aarch64-linux-gnu-objcopy \
+objcopy \
   -j .text -j .sdata -j .data -j .dynamic -j .dynsym -j .rel -j .rela -j .reloc \
   --target=efi-app-aarch64 build/efi/uni_efi.so build/iso/EFI/UNI/UNI.EFI
 

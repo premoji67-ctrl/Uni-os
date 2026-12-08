@@ -1,4 +1,4 @@
-name: UNI OS ARM64 Build
+name: UNI OS ARM64 Build + ISO
 
 on:
   push:
@@ -7,24 +7,23 @@ on:
     branches: [main]
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+permissions:
+  contents: read
 
+jobs:
+  kernel:
+    name: Build ARM64 kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
       - name: Install AArch64 toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make
-
       - name: Build kernel
         run: make
-
       - name: Verify ELF
         run: aarch64-linux-gnu-readelf -h build/uni-os.elf
-
       - name: Upload kernel artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -33,3 +32,25 @@ jobs:
             build/uni-os.elf
             build/uni-os.bin
             build/uni-os.map
+
+  iso:
+    name: Package bootable ARM64 UEFI ISO
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ISO
+        run: |
+          chmod +x scripts/build-iso.sh
+          ./scripts/build-iso.sh
+      - name: Verify ISO
+        run: |
+          test -s build/uni-os-arm64.iso
+          file build/uni-os-arm64.iso
+          xorriso -indev build/uni-os-arm64.iso -report_el_torito as_mkisofs
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNI-OS-ARM64-ISO
+          path: build/uni-os-arm64.iso
+          if-no-files-found: error
+          retention-days: 30

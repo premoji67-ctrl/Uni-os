@@ -31,7 +31,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system)
 
     EFI_GRAPHICS_OUTPUT_PROTOCOL *gop = NULL;
     EFI_STATUS status = uefi_call_wrapper(
-        BS->LocateProtocol, 3, &GraphicsOutputProtocolGuid, NULL, (VOID **)&gop);
+        BS->LocateProtocol, 3, &gEfiGraphicsOutputProtocolGuid, NULL, (VOID **)&gop);
     if (EFI_ERROR(status) || !gop || !gop->Mode || !gop->Mode->Info)
         return EFI_UNSUPPORTED;
 

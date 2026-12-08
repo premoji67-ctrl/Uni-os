@@ -4,10 +4,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 # Cross-build the ARM64 EFI application on GitHub's x86-64 runner.
-sudo dpkg --add-architecture arm64
 sudo apt-get update
 sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make \
-  grub-common grub-efi-arm64-bin:arm64 gnu-efi:arm64 xorriso mtools dosfstools
+  grub-common grub-efi-arm64-bin gnu-efi xorriso mtools dosfstools
 
 mkdir -p build/efi build/iso/EFI/BOOT build/iso/EFI/UNI
 EFI_INC=/usr/include/efi

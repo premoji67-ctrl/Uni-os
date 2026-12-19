@@ -3,7 +3,8 @@
 .type _start, %function
 
 _start:
-    // Enter a known exception level and mask interrupts during early boot.
+    // Preserve the boot-info pointer supplied by the UEFI loader in x0.
+    mov x20, x0
     msr daifset, #0xf
 
     // Only the primary CPU performs early initialization.
@@ -18,7 +19,7 @@ _start:
     ldr x0, =__stack_top
     mov sp, x0
 
-    // Clear the BSS section.
+    // Clear BSS before entering C.
     ldr x0, =__bss_start
     ldr x1, =__bss_end
 2:
@@ -28,8 +29,8 @@ _start:
     b 2b
 
 3:
+    mov x0, x20
     bl kernel_main
-
 4:
     wfe
     b 4b

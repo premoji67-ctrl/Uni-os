@@ -4,15 +4,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 sudo apt-get update
-sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
-  gcc binutils make grub-common grub-efi-arm64-bin gnu-efi \
-  xorriso mtools dosfstools
+sudo apt-get install -y gcc binutils make gnu-efi xorriso mtools dosfstools
 
-# Build the freestanding kernel before creating boot media.
+# This ISO job runs on an ARM64 runner, so the native compiler emits AArch64.
 make clean
-make CROSS=aarch64-linux-gnu-
+make CROSS=
 test -s build/uni-os.elf
-aarch64-linux-gnu-readelf -h build/uni-os.elf | grep -q 'AArch64'
+readelf -h build/uni-os.elf | grep -q 'AArch64'
 
 mkdir -p build/efi build/iso/EFI/BOOT build/iso/EFI/UNI
 EFI_INC=/usr/include/efi
@@ -36,7 +34,6 @@ objcopy \
   -j .text -j .sdata -j .data -j .dynamic -j .dynsym -j .rel -j .rela -j .reloc \
   --target=efi-app-aarch64 build/efi/uni_efi.so build/iso/EFI/BOOT/BOOTAA64.EFI
 
-# Put the kernel beside the loader on the EFI System Partition.
 cp build/iso/EFI/BOOT/BOOTAA64.EFI build/iso/EFI/UNI/UNI.EFI
 cp build/uni-os.elf build/iso/EFI/UNI/uni-os.elf
 

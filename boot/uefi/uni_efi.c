@@ -79,6 +79,20 @@ done:
     return st;
 }
 
+static void sync_instruction_cache(UINT64 start, UINT64 size)
+{
+    UINT64 ctr, dline, iline, p, end = start + size;
+    __asm__ volatile("mrs %0, ctr_el0" : "=r"(ctr));
+    dline = 4ULL << ((ctr >> 16) & 0xf);
+    iline = 4ULL << (ctr & 0xf);
+    for (p = start & ~(dline - 1); p < end; p += dline)
+        __asm__ volatile("dc cvau, %0" :: "r"(p) : "memory");
+    __asm__ volatile("dsb ish" ::: "memory");
+    for (p = start & ~(iline - 1); p < end; p += iline)
+        __asm__ volatile("ic ivau, %0" :: "r"(p) : "memory");
+    __asm__ volatile("dsb ish\nisb" ::: "memory");
+}
+
 static EFI_STATUS load_kernel(VOID *data, UINTN size, EFI_PHYSICAL_ADDRESS *entry)
 {
     ELF64_EHDR *eh;
@@ -138,6 +152,7 @@ static EFI_STATUS load_kernel(VOID *data, UINTN size, EFI_PHYSICAL_ADDRESS *entr
         if (ph[i].type == 1 && ph[i].filesz)
             CopyMem((VOID *)(UINTN)ph[i].paddr,
                     (UINT8 *)data + ph[i].offset, (UINTN)ph[i].filesz);
+    sync_instruction_cache(base, span);
     *entry = (EFI_PHYSICAL_ADDRESS)eh->entry;
     return EFI_SUCCESS;
 }
@@ -146,7 +161,7 @@ static EFI_STATUS leave_firmware(EFI_HANDLE image)
 {
     EFI_STATUS st;
     EFI_MEMORY_DESCRIPTOR *map = NULL;
-    UINTN capacity = 65536, map_size, key, desc_size, attempt;
+    UINTN capacity = 65536, map_size, key, desc_size = 0, attempt;
     UINT32 desc_version;
 
     st = uefi_call_wrapper(BS->AllocatePool, 3, EfiLoaderData,

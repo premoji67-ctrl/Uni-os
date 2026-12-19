@@ -2,8 +2,10 @@
 
 #include <stddef.h>
 
-static uint32_t pack(uni_color_t c)
+static uint32_t pack(const uni_framebuffer_t *fb, uni_color_t c)
 {
+    if (fb->pixel_format == 1U)
+        return ((uint32_t)c.b << 16) | ((uint32_t)c.g << 8) | (uint32_t)c.r;
     return ((uint32_t)c.r << 16) | ((uint32_t)c.g << 8) | (uint32_t)c.b;
 }
 
@@ -16,7 +18,7 @@ static int valid(const uni_framebuffer_t *fb)
 void uni_gfx_clear(uni_framebuffer_t *fb, uni_color_t color)
 {
     if (!valid(fb)) return;
-    const uint32_t pixel = pack(color);
+    const uint32_t pixel = pack(fb, color);
     for (uint32_t y = 0; y < fb->height; ++y)
         for (uint32_t x = 0; x < fb->width; ++x)
             fb->pixels[(size_t)y * fb->stride + x] = pixel;
@@ -33,7 +35,7 @@ void uni_gfx_rect(uni_framebuffer_t *fb, int32_t x, int32_t y,
     int32_t x1 = right > fb->width ? (int32_t)fb->width : (int32_t)right;
     int32_t y1 = bottom > fb->height ? (int32_t)fb->height : (int32_t)bottom;
     if (x0 >= x1 || y0 >= y1) return;
-    const uint32_t pixel = pack(color);
+    const uint32_t pixel = pack(fb, color);
     for (int32_t py = y0; py < y1; ++py)
         for (int32_t px = x0; px < x1; ++px)
             fb->pixels[(size_t)py * fb->stride + (uint32_t)px] = pixel;
@@ -55,7 +57,7 @@ void uni_gfx_round_rect(uni_framebuffer_t *fb, int32_t x, int32_t y,
     int32_t x1 = right > fb->width ? (int32_t)fb->width : (int32_t)right;
     int32_t y1 = bottom > fb->height ? (int32_t)fb->height : (int32_t)bottom;
     int64_t rr = (int64_t)radius * radius;
-    const uint32_t pixel = pack(color);
+    const uint32_t pixel = pack(fb, color);
 
     for (int32_t py = y0; py < y1; ++py) {
         for (int32_t px = x0; px < x1; ++px) {
@@ -88,7 +90,7 @@ void uni_gfx_circle(uni_framebuffer_t *fb, int32_t cx, int32_t cy,
     int64_t xend = (int64_t)cx + radius + 1;
     int32_t y1 = yend > fb->height ? (int32_t)fb->height : (int32_t)yend;
     int32_t x1 = xend > fb->width ? (int32_t)fb->width : (int32_t)xend;
-    const uint32_t pixel = pack(color);
+    const uint32_t pixel = pack(fb, color);
     for (int32_t y = y0; y < y1; ++y) {
         int64_t dy = (int64_t)y - cy;
         for (int32_t x = x0; x < x1; ++x) {

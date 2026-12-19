@@ -8,6 +8,7 @@ typedef struct {
     uint32_t width;
     uint32_t height;
     uint32_t stride; /* pixels per row, not bytes */
+    uint32_t pixel_format; /* 0 = BGRX, 1 = RGBX */
 } uni_framebuffer_t;
 
 typedef struct {

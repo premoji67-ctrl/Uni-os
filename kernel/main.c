@@ -39,7 +39,8 @@ void kernel_main(const uni_boot_info_t *boot)
             .pixels = (volatile uint32_t *)(uintptr_t)boot->framebuffer_base,
             .width = boot->width,
             .height = boot->height,
-            .stride = boot->stride
+            .stride = boot->stride,
+            .pixel_format = boot->pixel_format
         };
         uni_flow_draw_home(&fb);
         uart_write("UNI FLOW: kernel framebuffer drawing completed.\n");

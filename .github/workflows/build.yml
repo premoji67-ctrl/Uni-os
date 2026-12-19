@@ -42,7 +42,7 @@ jobs:
 
   iso:
     name: Package kernel-integrated ARM64 UEFI ISO
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - name: Build kernel and ISO

@@ -23,7 +23,7 @@ $(BUILD):
 $(BUILD)/boot.o: arch/aarch64/boot.S | $(BUILD)
 	$(CC) $(ASFLAGS) -c $< -o $@
 
-$(BUILD)/main.o: kernel/main.c | $(BUILD)
+$(BUILD)/main.o: kernel/main.c kernel/boot_info.h kernel/gfx.h kernel/uni_flow.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/gfx.o: kernel/gfx.c kernel/gfx.h | $(BUILD)

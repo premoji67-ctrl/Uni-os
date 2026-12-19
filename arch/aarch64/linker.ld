@@ -22,11 +22,10 @@ SECTIONS
         *(.bss .bss.*)
         *(COMMON)
         __bss_end = .;
+        /* Reserve the early kernel stack inside the loaded ELF segment. */
+        . += 0x10000;
+        __stack_top = .;
     }
-
-    . = ALIGN(16);
-    . += 0x10000;
-    __stack_top = .;
 
     /DISCARD/ : {
         *(.comment)
